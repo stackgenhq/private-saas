@@ -1,0 +1,20 @@
+echo "=== 1. VERBOSE CURL & TLS HANDSHAKE ==="
+kubectl run curl-debug --rm -it --restart=Never --image=curlimages/curl -- \
+  -vI --max-time 10 https://two.observe.devopsnow.cloud/
+
+echo "=== 2. TEST OTHER EXTERNAL HTTPS (ISOLATE DOMAIN VS ALL EGRESS) ==="
+kubectl run curl-google --rm -it --restart=Never --image=curlimages/curl -- \
+  -I -sS --max-time 10 https://www.google.com
+
+echo "=== 3. CHECK CLUSTER PROXY ENV VARIABLES ==="
+kubectl get pods -A -o jsonpath='{range .items[*]}{.metadata.namespace}{"\t"}{.metadata.name}{"\t"}{range .spec.containers[*]}{.env[?(@.name=="HTTPS_PROXY")].value}{" "}{.env[?(@.name=="https_proxy")].value}{end}{"\n"}{end}' | grep -E "http|https" || echo "No HTTPS_PROXY found on pods"
+
+echo "=== 4. CHECK NETWORK POLICIES ==="
+kubectl get networkpolicies -A
+
+echo "=== 5. CHECK SERVICE MESH / ISTIO EGRESS ==="
+kubectl get pods -A | grep -iE "istio|linkerd|cilium|calico"
+kubectl get serviceentries -A 2>/dev/null || echo "No Istio ServiceEntries CRD"
+
+echo "=== 6. CHECK NODE OUTBOUND IP & CLOUD PROVIDER ==="
+kubectl get nodes -o wide

@@ -9,3 +9,6 @@ curl -s https://raw.githubusercontent.com/devopsnow-deployments/tools/main/scrip
  opsverse_registry_username=‘xxx’ \
  opsverse_registry_password=xxxxx \
  opsverse_application_sourceRepoURL=https://github.com/devopsnow-deployments/infosys.git
+
+
+https://raw.githubusercontent.com/devopsnow-deployments/tools/main/scripts/remote-cluster-bootstrap.sh

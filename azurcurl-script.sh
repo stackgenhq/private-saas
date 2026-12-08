@@ -28,3 +28,6 @@ bash -x ./remote-cluster-bootstrap.sh \
   opsverse_registry_password='xxxxx' \
   opsverse_application_sourceRepoURL=https://github.com/devopsnow-deployments/infosys.git
 echo "exit=$?"
+
+
+https://raw.githubusercontent.com/devopsnow-deployments/tools/main/scripts/application-crd.yaml

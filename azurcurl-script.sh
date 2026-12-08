@@ -31,3 +31,14 @@ echo "exit=$?"
 
 
 https://raw.githubusercontent.com/devopsnow-deployments/tools/main/scripts/application-crd.yaml
+
+
+helm upgrade --install remote-bootstrap-now -n devopsnow --create-namespace remote-bootstrap \
+  --repo https://registry.devopsnow.io/chartrepo/internal \
+  --username "$OPSVERSE_REGISTRY_USERNAME" \
+  --password "$OPSVERSE_REGISTRY_PASSWORD" \
+  --set devopsnow.repo.username=infosys-stackgen-ro \
+  --set devopsnow.repo.password="$OPSVERSE_REPO_PASSWORD" \
+  --set devopsnow.application.sourceRepoURL=https://github.com/devopsnow-deployments/infosys.git \
+  --set devopsnow.application.sourceRepoPath=remote/azure/centraleastus/stackgen/apps \
+  --force-conflicts

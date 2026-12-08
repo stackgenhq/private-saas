@@ -46,7 +46,4 @@ helm upgrade --install remote-bootstrap-now -n devopsnow --create-namespace remo
 
   kubectl run curl-test --rm -it --restart=Never --image=curlimages/curl -- -I -sS --max-time 10 https://two.observe.devopsnow.cloud/
 
-  kubeseal --fetch-cert \
-  --controller-name remote-bootstrap-now-sealedsecrets \
-  --controller-namespace devopsnow \
-  > infosys-stackgen-sealed-secrets-pub.pem
+kubeseal --fetch-cert --controller-name remote-bootstrap-now-sealedsecrets --controller-namespace devopsnow > infosys-stackgen-sealed-secrets-pub.pem

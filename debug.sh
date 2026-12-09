@@ -58,3 +58,5 @@ for crd in applications.argoproj.io applicationsets.argoproj.io appprojects.argo
   kubectl get crd "$crd" -o yaml --show-managed-fields=false > "$crd.yaml"
   kubectl apply --server-side --force-conflicts -f "$crd.yaml"
 done
+
+curl -vI --max-time 15 https://registry.devopsnow.io/chartrepo/internal/index.yaml

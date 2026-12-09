@@ -128,21 +128,4 @@ openssl x509 -in infosys-stackgen-sealed-secrets-pub-new.pem -noout -dates -fing
 
 ## Step 5: Send the certificate to the StackGen team
 
-Send `infosys-stackgen-sealed-secrets-pub-new.pem` to the StackGen team, with the fingerprint from Step 4 so they can confirm they received the right file. It's a public certificate and safe to share.
-
-The file name doesn't match the `**/*sealed-secrets-pub.pem` rule in `.gitignore`, so don't `git add` it.
-
-The StackGen team then replaces the stored certificate and seals the secrets again. If the controller was reinstalled, its key pair changed. Secrets sealed with the old certificate can't be decrypted by the new controller. From the `pvtsaas` folder:
-
-```bash
-cp infosys-stackgen-sealed-secrets-pub-new.pem infosys-stackgen-sealed-secrets-pub.pem
-./upload-cluster-config.sh --customer infosys
-./configure.sh --customer infosys --seal
-```
-
-This uploads the new certificate to `pvtsaas/infosys/pubkey` in Secrets Manager and regenerates the SealedSecrets. Commit and push the regenerated `sealed-secrets/` files so ArgoCD picks them up.
-
-## Notes
-
-- Don't rerun `scripts.sh` or the bootstrap Helm command to fix this. They hide failures and can reset the root app to the wrong path.
-- The Helm release still points at the old path. Fix it before the next upgrade, or Helm overwrites the root app.
+Send `infosys-stackgen-sealed-secrets-pub-new.pem` to the StackGen team, with the fingerprint from Step 4 so they can confirm they received the right file.

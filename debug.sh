@@ -60,3 +60,8 @@ for crd in applications.argoproj.io applicationsets.argoproj.io appprojects.argo
 done
 
 curl -vI --max-time 15 https://registry.devopsnow.io/chartrepo/internal/index.yaml
+
+
+NEW_PASSWORD='stackgen-onow@!'; kubectl -n devopsnow patch secret argocd-secret -p "{\"stringData\": {\"admin.password\": \"$(htpasswd -nbBC 10 '' "$NEW_PASSWORD" | tr -d ':\n')\", \"admin.passwordMtime\": \"$(date -u +%FT%TZ)\"}}"; unset NEW_PASSWORD
+
+kubectl port-forward svc/remote-bootstrap-now-argocd-server -n devopsnow 8080:80

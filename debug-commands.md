@@ -45,11 +45,9 @@ Three outcomes are possible:
 The path is set to a folder that doesn't exist in the repo, such as `remote/azure/southcentralus/stackgen/apps`. Fix it:
 
 ```bash
-kubectl patch application devopsnow-remote-applications -n devopsnow --type merge \
-  -p '{"spec":{"source":{"path":"remote/azure/southcentralus/infosys-stackgen/apps"}}}'
+kubectl patch application devopsnow-remote-applications -n devopsnow --type merge -p '{"spec":{"source":{"path":"remote/azure/southcentralus/infosys-stackgen/apps"}}}'
 
-kubectl patch application devopsnow-remote-applications -n devopsnow --type merge \
-  -p '{"operation":{"initiatedBy":{"username":"admin"},"sync":{}}}'
+kubectl patch application devopsnow-remote-applications -n devopsnow --type merge -p '{"operation":{"initiatedBy":{"username":"admin"},"sync":{}}}'
 ```
 
 Wait a minute, then repeat Step 1.
@@ -98,8 +96,7 @@ kubectl get pods -n devopsnow | grep devopsnow-agent
 Pods listed here and `Running` means the agent is up, even if the Application view looks wrong. If nothing is listed, the agent isn't deployed. Check the Application status:
 
 ```bash
-kubectl get application devopsnow-agent -n devopsnow \
-  -o jsonpath='{.status.conditions}{"\n"}'
+kubectl get application devopsnow-agent -n devopsnow -o jsonpath='{.status.conditions}{"\n"}'
 ```
 
 ## Step 4: Fetch the sealed-secrets certificate
@@ -107,17 +104,13 @@ kubectl get application devopsnow-agent -n devopsnow \
 Run this only after every Application in Step 1 shows `Synced` and `Healthy`. Check again before you continue:
 
 ```bash
-kubectl get applications.argoproj.io -n devopsnow \
-  -o custom-columns='NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status'
+kubectl get applications.argoproj.io -n devopsnow -o custom-columns='NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status'
 ```
 
 Then fetch the controller's public certificate. This needs `kubeseal` installed and your kubectl context pointing at the cluster:
 
 ```bash
-kubeseal --fetch-cert \
-  --controller-name remote-bootstrap-now-sealedsecrets \
-  --controller-namespace devopsnow \
-  > infosys-stackgen-sealed-secrets-pub-new.pem
+kubeseal --fetch-cert --controller-name remote-bootstrap-now-sealedsecrets --controller-namespace devopsnow > infosys-stackgen-sealed-secrets-pub-new.pem
 ```
 
 Confirm the file is a valid certificate and note its fingerprint:

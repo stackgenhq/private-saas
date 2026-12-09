@@ -52,3 +52,9 @@ kubectl get applications.argoproj.io -n devopsnow \
   --set devopsnow.repo.password="$GIT_TOKEN" \
   --set devopsnow.application.sourceRepoURL=https://github.com/devopsnow-deployments/infosys.git \
   --set devopsnow.application.sourceRepoPath=remote/azure/southcentralus/infosys-stackgen/apps
+
+
+for crd in applications.argoproj.io applicationsets.argoproj.io appprojects.argoproj.io; do
+  kubectl get crd "$crd" -o yaml --show-managed-fields=false > "$crd.yaml"
+  kubectl apply --server-side --force-conflicts -f "$crd.yaml"
+done

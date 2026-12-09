@@ -18,3 +18,7 @@ kubectl get serviceentries -A 2>/dev/null || echo "No Istio ServiceEntries CRD"
 
 echo "=== 6. CHECK NODE OUTBOUND IP & CLOUD PROVIDER ==="
 kubectl get nodes -o wide
+
+
+kubectl run curl-debug --rm -i --restart=Never --image=curlimages/curl -- \
+  curl -vI --max-time 10 https://two.observe.devopsnow.cloud/

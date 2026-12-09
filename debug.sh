@@ -65,3 +65,18 @@ curl -vI --max-time 15 https://registry.devopsnow.io/chartrepo/internal/index.ya
 NEW_PASSWORD='stackgen-onow@!'; kubectl -n devopsnow patch secret argocd-secret -p "{\"stringData\": {\"admin.password\": \"$(htpasswd -nbBC 10 '' "$NEW_PASSWORD" | tr -d ':\n')\", \"admin.passwordMtime\": \"$(date -u +%FT%TZ)\"}}"; unset NEW_PASSWORD
 
 kubectl port-forward svc/remote-bootstrap-now-argocd-server -n devopsnow 8080:80
+
+
+MSYS_NO_PATHCONV=1 bash -c '
+echo “=== 1. ARGOCD APPLICATIONS STATUS ===”
+kubectl get applications -A
+
+echo “=== 2. COLLECTOR / AGENT PODS ACROSS CLUSTER ===”
+kubectl get pods -A | grep -iE “collector|observe|agent|otel|alloy|promtail|fluent|vector|devopsnow”
+
+echo “=== 3. NON-RUNNING PODS IN CLUSTER ===”
+kubectl get pods -A --field-selector=status.phase!=Running,status.phase!=Succeeded
+
+echo “=== 4. TEST FIREWALL TO OBSERVE ENDPOINT ===”
+kubectl run curl-verify --rm --attach --restart=Never --image=curlimages/curl -- \
+  -I -sS --max-time 10 https://two.observe.devopsnow.cloud/

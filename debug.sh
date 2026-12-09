@@ -41,3 +41,14 @@ done
 
 kubectl get applications.argoproj.io -n devopsnow \
   -o custom-columns='NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status'
+
+
+  helm upgrade --install remote-bootstrap-now remote-bootstrap \
+  --repo https://registry.devopsnow.io/chartrepo/internal \
+  --username 'robot$infosys-ro' \
+  --password "$REGISTRY_PASSWORD" \
+  -n devopsnow --create-namespace \
+  --set devopsnow.repo.username=infosys-stackgen-ro \
+  --set devopsnow.repo.password="$GIT_TOKEN" \
+  --set devopsnow.application.sourceRepoURL=https://github.com/devopsnow-deployments/infosys.git \
+  --set devopsnow.application.sourceRepoPath=remote/azure/southcentralus/infosys-stackgen/apps

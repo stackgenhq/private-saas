@@ -81,5 +81,6 @@ echo “=== 4. TEST FIREWALL TO OBSERVE ENDPOINT ===”
 kubectl run curl-verify --rm --attach --restart=Never --image=curlimages/curl -- \
   -I -sS --max-time 10 https://two.observe.devopsnow.cloud/
 
+export GIT_TOKEN=""
 echo $GIT_TOKEN
 kubectl patch secret <secret-name> -n devopsnow --type merge -p "{\"stringData\":{\"password\":\"$GIT_TOKEN\"}}"

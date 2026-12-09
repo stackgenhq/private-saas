@@ -84,3 +84,6 @@ kubectl run curl-verify --rm --attach --restart=Never --image=curlimages/curl --
 export GIT_TOKEN=""
 echo $GIT_TOKEN
 kubectl patch secret <secret-name> -n devopsnow --type merge -p "{\"stringData\":{\"password\":\"$GIT_TOKEN\"}}"
+
+
+kubectl delete pod -n infosys-stackgen dex-5c4b76d697-k7l6v dex-ddd6bdb8-2v86k setup-db-j4hkm stackgen-postgres-0 temporal-schema-b2nk9

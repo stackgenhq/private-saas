@@ -32,3 +32,12 @@ for app in $(kubectl get applications.argoproj.io -n devopsnow -o name); do
   kubectl patch "$app" -n devopsnow --type merge \
     -p '{"operation":{"initiatedBy":{"username":"admin"},"sync":{}}}'
 done
+
+
+for app in $(kubectl get applications.argoproj.io -n devopsnow -o name); do
+  kubectl patch "$app" -n devopsnow --type merge \
+    -p '{"operation":{"initiatedBy":{"username":"admin"},"sync":{}}}'
+done
+
+kubectl get applications.argoproj.io -n devopsnow \
+  -o custom-columns='NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status'

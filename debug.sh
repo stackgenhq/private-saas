@@ -28,4 +28,7 @@ kubectl run curl-google --rm -i --restart=Never --image=curlimages/curl -- \
   curl -vI --max-time 10 https://www.google.com/
 
 
-  kubectl get applications.argoproj.io -n devopsnow -o name | xargs -I{} kubectl patch {} -n devopsnow --type merge -p '{"operation":{"initiatedBy":{"username":"admin"},"sync":{}}}'
+for app in $(kubectl get applications.argoproj.io -n devopsnow -o name); do
+  kubectl patch "$app" -n devopsnow --type merge \
+    -p '{"operation":{"initiatedBy":{"username":"admin"},"sync":{}}}'
+done

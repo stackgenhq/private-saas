@@ -24,8 +24,7 @@ Expect `devopsnow-agent` with `Synced` and `Healthy`.
 ## Step 2: Check the root app path
 
 ```bash
-kubectl get application devopsnow-remote-applications -n devopsnow \
-  -o jsonpath='{.spec.source.path}{"\n"}'
+kubectl get application devopsnow-remote-applications -n devopsnow -o jsonpath='{.spec.source.path}{"\n"}'
 ```
 
 Expect:
@@ -34,11 +33,18 @@ Expect:
 remote/azure/southcentralus/infosys-stackgen/apps
 ```
 
-Three outcomes are possible:
+Check the root app's recursion and status too:
 
-- **The path matches.** Go to Step 3.
+```bash
+kubectl get application devopsnow-remote-applications -n devopsnow -o jsonpath='{.spec.source.path}{"\n"}{.spec.source.directory.recurse}{"\n"}{.status.sync.status}{"\n"}{.status.conditions}{"\n"}'
+```
+
+Outcomes:
+
 - **The path is different.** Go to Case 1.
 - **The command returns `NotFound`.** Go to Case 2.
+- **The path matches, and Step 1 showed only the root app.** Go to Case 3.
+- **The path matches, and the child Applications exist.** Go to Step 3.
 
 ## Case 1: The root app has the wrong path
 
@@ -46,7 +52,11 @@ The path is set to a folder that doesn't exist in the repo, such as `remote/azur
 
 ```bash
 kubectl patch application devopsnow-remote-applications -n devopsnow --type merge -p '{"spec":{"source":{"path":"remote/azure/southcentralus/infosys-stackgen/apps"}}}'
+```
 
+Trigger a sync:
+
+```bash
 kubectl patch application devopsnow-remote-applications -n devopsnow --type merge -p '{"operation":{"initiatedBy":{"username":"admin"},"sync":{}}}'
 ```
 
@@ -57,33 +67,26 @@ Wait a minute, then repeat Step 1.
 `kubectl get application devopsnow-remote-applications` returns `NotFound`. The bootstrap Helm release never created it. Create it directly. It recurses into `apps/` because that folder holds `bootstrap/` and `stackgen/pvtsaas/` subfolders:
 
 ```bash
-kubectl apply -f - <<'EOF'
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: devopsnow-remote-applications
-  namespace: devopsnow
-spec:
-  project: default
-  source:
-    repoURL: https://github.com/devopsnow-deployments/infosys.git
-    targetRevision: HEAD
-    path: remote/azure/southcentralus/infosys-stackgen/apps
-    directory:
-      recurse: true
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: devopsnow
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
-EOF
+echo '{"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"name":"devopsnow-remote-applications","namespace":"devopsnow"},"spec":{"project":"default","source":{"repoURL":"https://github.com/devopsnow-deployments/infosys.git","targetRevision":"HEAD","path":"remote/azure/southcentralus/infosys-stackgen/apps","directory":{"recurse":true}},"destination":{"server":"https://kubernetes.default.svc","namespace":"devopsnow"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"syncOptions":["CreateNamespace=true"]}}}' | kubectl apply -f -
 ```
 
 Then repeat Step 1. The child Applications, including `devopsnow-agent`, should appear within a few minutes.
+
+## Case 3: The root app exists, but no child apps appear
+
+Step 1 showed only `devopsnow-remote-applications`, and the path is correct. The root app isn't generating child Applications. The usual cause is that it doesn't recurse into `apps/`. Check the `recurse` value from Step 2. If it's empty or `false`, turn recursion on:
+
+```bash
+kubectl patch application devopsnow-remote-applications -n devopsnow --type merge -p '{"spec":{"source":{"directory":{"recurse":true}}}}'
+```
+
+Trigger a sync:
+
+```bash
+kubectl patch application devopsnow-remote-applications -n devopsnow --type merge -p '{"operation":{"initiatedBy":{"username":"admin"},"sync":{}}}'
+```
+
+If `recurse` is already `true`, read the `conditions` output from Step 2. If `SYNC` is `Unknown`, ArgoCD can't read the repo or the path. Fix the message it reports, then repeat Step 1.
 
 ## Step 3: Check the agent pods
 

@@ -272,5 +272,4 @@ export PVC=storage-infosys-stackgen
 export SA=pcsstgstackgen438287
 export CONTAINER=stackgen
 echo "PV=[$PV] NS=[$NS] PVC=[$PVC]"
-kubectl config current-context
 kubectl get pv | grep -i blob

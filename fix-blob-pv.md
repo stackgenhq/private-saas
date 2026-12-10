@@ -156,3 +156,5 @@ curl -sS --max-time 15 "https://pcsstgstackgen438287.blob.core.windows.net/stack
 5. For any pod still stuck, the `Events:` block above.
 
 Do not paste storage keys or tokens.
+
+kubectl get pv blob-pv-infosys-stackgen -o jsonpath=‘{.spec.csi.volumeAttributes}’

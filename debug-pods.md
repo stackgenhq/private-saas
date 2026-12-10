@@ -273,3 +273,5 @@ export SA=pcsstgstackgen438287
 export CONTAINER=stackgen
 echo "PV=[$PV] NS=[$NS] PVC=[$PVC]"
 kubectl get pv | grep -i blob
+
+kubectl get pv blob-pv-infosys-stackgen -o jsonpath='account={.spec.csi.volumeAttributes.storageaccount}{"  container="}{.spec.csi.volumeAttributes.containerName}{"  status="}{.status.phase}{"\n"}'

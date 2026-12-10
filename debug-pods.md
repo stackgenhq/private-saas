@@ -264,3 +264,13 @@ The nginx LoadBalancer `EXTERNAL-IP` must match what `cloud-ai.idemo-pcs.com` re
 4. Output of section 8 (gateway `/readyz`).
 5. Output of section 9 (vmagent errors and the egress test codes).
 6. Output of section 10 (DNS result and the LoadBalancer IP).
+
+
+export NS=infosys-stackgen
+export PV=blob-pv-infosys-stackgen
+export PVC=storage-infosys-stackgen
+export SA=pcsstgstackgen438287
+export CONTAINER=stackgen
+echo "PV=[$PV] NS=[$NS] PVC=[$PVC]"
+kubectl config current-context
+kubectl get pv | grep -i blob

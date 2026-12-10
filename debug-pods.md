@@ -10,13 +10,13 @@ Argo CD app `infosys-stackgen` is OutOfSync and Degraded. Argo reports that `spe
 
 Expected storage account, from git on `main`:
 
-- Account: `pcsstg2b438287`
-- Container: `stackgen-blob`
-- Secret: `azure-storage-secret` in `infosys-stackgen`, with the account name and key for `pcsstg2b438287`
+- Account: `pcsstgstackgen438287`
+- Container: `stackgen`
+- Secret: `azure-storage-secret` in `infosys-stackgen`, with the account name and key for `pcsstgstackgen438287`
 
 Known blockers outside the cluster:
 
-- The `pcsstg2b438287` firewall was `Default Deny`, with no VNet rule or private endpoint. The AKS node subnet had no `Microsoft.Storage` service endpoint.
+- The `pcsstgstackgen438287` firewall was `Default Deny`, with no VNet rule or private endpoint. The AKS node subnet had no `Microsoft.Storage` service endpoint.
 - `cloud-ai.idemo-pcs.com` needs a DNS A record pointing at the nginx LoadBalancer IP. The Infosys admin team owns this.
 - Observability: `devopsnow-agent` is running, and `observe.devopsnow.cloud` resolves. Metrics and logs still do not show up on two.observe.
 
@@ -27,8 +27,8 @@ export NS=infosys-stackgen
 export ARGO_NS=devopsnow
 export PV=blob-pv-infosys-stackgen
 export PVC=storage-infosys-stackgen
-export SA=pcsstg2b438287
-export CONTAINER=stackgen-blob
+export SA=pcsstgstackgen438287
+export CONTAINER=stackgen
 ```
 
 ## 1. Pod status
@@ -44,7 +44,7 @@ kubectl -n $NS get pods | grep -vE 'Completed|1/1 +Running'
 kubectl get pv $PV -o jsonpath='account={.spec.csi.volumeAttributes.storageaccount}{"  container="}{.spec.csi.volumeAttributes.containerName}{"  status="}{.status.phase}{"\n"}'
 ```
 
-Expected: `account=pcsstg2b438287  container=stackgen-blob  status=Bound`
+Expected: `account=pcsstgstackgen438287  container=stackgen  status=Bound`
 
 If it says `sginfosysstackgena` or anything else, the PV is wrong. Do not edit it. Kubernetes rejects changes to `spec.csi`. Send us the output before you delete anything.
 
@@ -55,7 +55,7 @@ kubectl -n $NS get secret azure-storage-secret -o jsonpath='{.data.azurestoragea
 kubectl -n $NS get sealedsecret azure-storage-secret -o jsonpath='{.status.conditions}' | jq
 ```
 
-Expected: `pcsstg2b438287`, and the SealedSecret condition is `Synced` with status `True`.
+Expected: `pcsstgstackgen438287`, and the SealedSecret condition is `Synced` with status `True`.
 
 ## 4. PVC binding
 
@@ -111,7 +111,7 @@ The second command must print nothing before you continue.
 kubectl -n $NS delete pvc $PVC
 ```
 
-If the PV account is not `pcsstg2b438287`:
+If the PV account is not `pcsstgstackgen438287`:
 
 ```bash
 kubectl get pv $PV -o yaml > pv-$PV-backup.yaml
@@ -138,7 +138,7 @@ kubectl -n $NS get pvc $PVC
 kubectl get pv $PV -o jsonpath='account={.spec.csi.volumeAttributes.storageaccount}{"  phase="}{.status.phase}{"\n"}'
 ```
 
-Expect `account=pcsstg2b438287` and the PVC `Bound`.
+Expect `account=pcsstgstackgen438287` and the PVC `Bound`.
 
 **4a.7 Scale the workloads back up**
 
@@ -162,7 +162,7 @@ Note the error text and the account name in it.
 | --- | --- |
 | `AuthorizationFailure` | The node is blocked by the storage firewall (section 7) |
 | `AuthenticationFailed` | The key in the secret does not match the account (section 3) |
-| `ContainerNotFound` | `stackgen-blob` does not exist in the account |
+| `ContainerNotFound` | `stackgen` does not exist in the account |
 | `secret "azure-storage-secret" not found` | The sealed secret did not decrypt |
 | `driver name blob.csi.azure.com not found` | Blob CSI driver is not enabled on AKS: `az aks update -g <rg> -n <cluster> --enable-blob-driver` |
 
@@ -186,7 +186,7 @@ az network vnet subnet show --ids <subnet-id> --query 'serviceEndpoints[].servic
 If `defaultAction` is `Deny` and both rule lists are empty, the AKS subnet needs one of these:
 
 - A `Microsoft.Storage` service endpoint on the subnet, then `az storage account network-rule add -g <storage-rg> --account-name $SA --subnet <subnet-id>`. Use this only if the account is in the same region as AKS.
-- A private endpoint for `pcsstg2b438287` `blob`, with the `privatelink.blob.core.windows.net` DNS zone linked to the AKS VNet.
+- A private endpoint for `pcsstgstackgen438287` `blob`, with the `privatelink.blob.core.windows.net` DNS zone linked to the AKS VNet.
 
 Do not add the AKS public egress IP as an IP rule. Same-region traffic never reaches the firewall from a public IP.
 
@@ -194,7 +194,7 @@ After the change, test from a node:
 
 ```bash
 kubectl debug node/<node> -it --image=nicolaka/netshoot -- bash
-curl -sS --max-time 15 "https://pcsstg2b438287.blob.core.windows.net/stackgen-blob?restype=container&comp=list" | head -c 300; echo
+curl -sS --max-time 15 "https://pcsstgstackgen438287.blob.core.windows.net/stackgen?restype=container&comp=list" | head -c 300; echo
 ```
 
 `AuthorizationFailure` means the firewall still blocks the node. `ResourceNotFound` or `PublicAccessNotPermitted` means the network is open. Anonymous access is refused on purpose.
@@ -238,7 +238,7 @@ exit
 
 Any HTTP code means the endpoint is reachable. A timeout or `000` means egress is blocked.
 
-Also check the cluster label. `bootstrap/devopsnow-agent/values.yaml` still sets `cluster_name` to `remote-infosys-azure-centralindia-infosys-stackgen`. Metrics and logs may be arriving under that old label. Search two.observe for `cluster=~".*infosys.*"`.
+Also check the cluster label. `bootstrap/devopsnow-agent/values.yaml` on `main` sets `cluster_name` and `remoteWrite.label` to `remote-infosys-azure-southcentralus-infosys-stackgen`. Metrics and logs that arrived before the label change are still under `centralindia`. Search two.observe for both labels: `cluster=~".*infosys.*"`.
 
 ## 10. Domain
 
